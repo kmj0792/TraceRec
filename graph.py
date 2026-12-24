@@ -247,7 +247,7 @@ class NeighborFinder:
                 idx_picked = int(r*cur_len)
                 cur_n_idx, cur_time, cur_e_idx = n_idx_l[idx_picked], ts_l[idx_picked], e_idx_l[idx_picked] 
                 random_walk.append((cur_n_idx, cur_e_idx))
-                return random_walk
+            return random_walk
         else:
             walk_n_idx, walk_e_idx, walk_ts = [cur_n_idx], [e_idx if e_idx is not None else -1], [cur_time]
             for hop in range(len_walk):
