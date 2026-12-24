@@ -406,7 +406,7 @@ def load_model(model, optimizer, args, path):
     try:
         user_embeddings_time_series = Variable(torch.from_numpy(checkpoint['user_embeddings_time_series']).cuda())
         item_embeddings_time_series = Variable(torch.from_numpy(checkpoint['item_embeddings_time_series']).cuda())
-    except:
+    except KeyError:
         user_embeddings_time_series = None
         item_embeddings_time_series = None
 
@@ -425,10 +425,7 @@ def set_embeddings_training_end(user_embeddings, item_embeddings, user_embedding
     for cnt, itemid in enumerate(item_data_id[:train_end_idx]):
         itemid2lastidx[itemid] = cnt
 
-    try:
-        embedding_dim = user_embeddings_time_series.size(1)
-    except:
-        embedding_dim = user_embeddings_time_series.shape[1]
+    embedding_dim = user_embeddings_time_series.shape[1]  # works for both torch.Tensor and np.ndarray
     for userid in userid2lastidx:
         user_embeddings[userid, :embedding_dim] = user_embeddings_time_series[userid2lastidx[userid]]
     for itemid in itemid2lastidx:
