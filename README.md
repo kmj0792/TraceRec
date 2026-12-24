@@ -12,9 +12,23 @@ conda activate dyrec12.4
 ```
 
 ## Inputs
-The structure of the input dataset is the following: ```| user_id | item_id | timestamp | features |```.
+Datasets are read from ```<data_dir>/<dataset>/```. Set the root directory with ```--data_dir``` (default: ```/home/user/KMJ/DyRec/dataset```), e.g. ```--data_dir ./dataset```:
+```
+dataset/
+├── wikipedia/wikipedia.csv
+├── mooc/mooc.csv
+├── lastfm/lastfm.csv
+├── video/video.csv
+├── yoochoosebuy/yoochoosebuy.csv
+└── douban_movie/
+    ├── douban_movie.csv
+    └── item_feat.csv
+```
 
-The dataset is preprocessed through ```library_data.py```.
++ All datasets except Douban Movie: comma-separated file with one header line. Each row is ```user_id, item_id, timestamp, state_label, feature_1, ..., feature_n```. The state label column is read but not used.
++ Douban Movie: tab-separated file without a header. Each row is ```user_id, item_id, rating, timestamp```. ```item_feat.csv``` holds one line of space-separated integer features per item, where line *i* (0-based) belongs to item id *i*.
+
+Timestamps are shifted so that the first interaction starts at 0. The dataset is preprocessed through ```library_data.py```.
 
 ## Outputs
 The best model is saved in the ```best_models``` folder, and its accuracy is recorded in the ```log``` folder.
