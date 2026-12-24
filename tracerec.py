@@ -38,7 +38,7 @@ parser.add_argument('--state_change', action='store_true', help='True if trainin
 parser.add_argument('--online_test', action='store_true', help='Enable online test mode')
 
 # temporal walk
-parser.add_argument('--walk_type', type=str, default='before', choices=['before', 'point'], help='two type of temporal random walk type')
+parser.add_argument('--walk_type', type=str, default='before', choices=['before'], help='temporal random walk type (only \'before\' is implemented)')
 parser.add_argument('--num_path_u', type=int, default=16, help='number of paths(i.e., alpha1)')
 parser.add_argument('--num_path_i', type=int, default=16, help='number of paths(i.e., alpha2)')
 parser.add_argument('--len_path', type=int, default=2, help='length of each path(i.e., beta)')
@@ -61,6 +61,13 @@ logger, get_checkpoint_path, best_model_path = set_up_logger(args, sys.argv, now
 
 if args.train_proportion > 0.8:
     sys.exit('Training sequence proportion cannot be greater than 0.8.')
+
+# forward_msg_time_delta() reads the target, bridge and source nodes of each path, so paths need at least 2 hops.
+# The concat/transformer aggregators are built for exactly 3 nodes (len_path == 2).
+if args.len_path < 2:
+    sys.exit('--len_path must be at least 2.')
+if args.len_path != 2 and args.aggregation_method in ('concat', 'transformer'):
+    sys.exit('--aggregation_method concat/transformer requires --len_path 2.')
 
 # SET GPU
 os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
@@ -359,14 +366,14 @@ for ep in range(args.epochs):
     logger.info('val REC:\t{:.4f}\t{:.4f}\t{:.4f}\t{:.4f}'.format(val_rec1, val_rec5, val_rec10, val_rec20))
     logger.info('val PRE:\t{:.4f}\t{:.4f}\t{:.4f}\t{:.4f}'.format(val_pre1, val_pre5, val_pre10, val_pre20))
     logger.info('val NDCG:\t{:.4f}\t{:.4f}\t{:.4f}\t{:.4f}'.format(val_ndcg1, val_ndcg5, val_ndcg10, val_ndcg20))
-    logger.info('Trainig time: {} sec'.format(learning_time_per_epoch))
+    logger.info('Training time: {} sec'.format(learning_time_per_epoch))
     logger.info('Inference time: {} sec'.format(inference_time_per_epoch))
     logger.info('Training peak memory: {:.2f} MiB (current: {:.2f} MiB)'.format(train_peak_memory_mb, train_current_memory_mb))  
     logger.info('Inference peak memory: {:.2f} MiB'.format(val_peak_memory_mb))  
 
 
     if early_stopper.early_stop_check(val_mrr):
-        logger.info('No improvment over {} epochs, stop training'.format(early_stopper.max_round))
+        logger.info('No improvement over {} epochs, stop training'.format(early_stopper.max_round))
         logger.info(f'Loading the best model at epoch {early_stopper.best_epoch}')
         best_checkpoint_path = get_checkpoint_path(early_stopper.best_epoch)
 

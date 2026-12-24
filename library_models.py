@@ -40,8 +40,6 @@ class TraceRec(nn.Module):
         self.initial_user_embedding = nn.Parameter(torch.Tensor(args.embedding_dim))
         self.initial_item_embedding = nn.Parameter(torch.Tensor(args.embedding_dim))
 
-        rnn_input_size_items = rnn_input_size_users = self.embedding_dim + 1 + num_features
-
         print("Initializing user and item RNNs")
         self.item_rnn = nn.RNNCell(self.embedding_dim, self.embedding_dim)
         self.user_rnn = nn.RNNCell(self.embedding_dim, self.embedding_dim)
@@ -64,7 +62,7 @@ class TraceRec(nn.Module):
             hidden_size=self.embedding_dim,
             num_layers=1,
             batch_first=True,
-            dropout=0.1 if 2 > 1 else 0
+            dropout=0  # dropout is only applied between stacked layers; num_layers=1
         )
         self.path_transformer = PathTransformerEncoder(
             d_node=self.embedding_dim,  
@@ -281,7 +279,6 @@ class TraceRec(nn.Module):
     
     def _aggregate_lstm_include_padding(self, path_embeddings, valid_mask, weights=None):
         batch_size, n_walk, len_walk, embed_dim = path_embeddings.shape
-        device = path_embeddings.device
         
         reversed_embeddings = torch.flip(path_embeddings, dims=[2])
         
@@ -289,7 +286,6 @@ class TraceRec(nn.Module):
         
         lstm_out, (hidden, _) = self.lstm_encoder(reversed_embeddings_flat)
         
-        embed_dim_half = int(embed_dim/2)
         final_embeddings = hidden[-1].view(batch_size, n_walk, embed_dim)
 
         final_embeddings = final_embeddings.mean(dim=1)
@@ -305,7 +301,6 @@ class TraceRec(nn.Module):
     
     def _aggregate_GRU_include_padding(self, path_embeddings, valid_mask):
         batch_size, n_walk, len_walk, embed_dim = path_embeddings.shape
-        device = path_embeddings.device
         
         reversed_embeddings = torch.flip(path_embeddings, dims=[2])
 
@@ -402,7 +397,7 @@ def load_model(model, optimizer, args, path):
     try:
         user_embeddings_time_series = Variable(torch.from_numpy(checkpoint['user_embeddings_time_series']).cuda())
         item_embeddings_time_series = Variable(torch.from_numpy(checkpoint['item_embeddings_time_series']).cuda())
-    except:
+    except KeyError:
         user_embeddings_time_series = None
         item_embeddings_time_series = None
 
@@ -421,10 +416,7 @@ def set_embeddings_training_end(user_embeddings, item_embeddings, user_embedding
     for cnt, itemid in enumerate(item_data_id[:train_end_idx]):
         itemid2lastidx[itemid] = cnt
 
-    try:
-        embedding_dim = user_embeddings_time_series.size(1)
-    except:
-        embedding_dim = user_embeddings_time_series.shape[1]
+    embedding_dim = user_embeddings_time_series.shape[1]  # works for both torch.Tensor and np.ndarray
     for userid in userid2lastidx:
         user_embeddings[userid, :embedding_dim] = user_embeddings_time_series[userid2lastidx[userid]]
     for itemid in itemid2lastidx:

@@ -10,8 +10,9 @@ PADDING_EDGE_ID = -1
 PADDING_TIMESTAMP = -1
 
 class NeighborFinder:
-    def __init__(self, adj_list, walk_type, bias=0, ts_precision=PRECISION, sample_method='multinomial'):
-       
+    def __init__(self, adj_list, walk_type, bias=0, ts_precision=PRECISION, sample_method='multinomial', collect_stats=False):
+        if walk_type != 'before':
+            raise NotImplementedError("walk_type '{}' is not implemented; only 'before' is supported".format(walk_type))
         self.bias = bias 
         node_idx_l, node_ts_l, edge_idx_l, binary_prob_l, off_set_l, self.nodeedge2idx = self.init_off_set(adj_list)
         self.node_idx_l = node_idx_l
@@ -23,6 +24,7 @@ class NeighborFinder:
 
         self.cache = {}
         self.ts_precision = ts_precision
+        self.collect_stats = collect_stats  # record neighbour statistics for save_ngh_stats()
         self.ngh_lengths = []  # for data analysis
         self.ngh_time_lengths = []  # for data analysis
         self.sample_method = sample_method
@@ -108,7 +110,7 @@ class NeighborFinder:
         edge_idx_l = self.edge_idx_l
 
         off_set_l = self.off_set_l
-        '''binary_prob_l = self.binary_prob_l''' # TODO: make it in preprocessing
+        binary_prob_l = self.binary_prob_l
 
 
         start = off_set_l[src_idx]
@@ -129,6 +131,9 @@ class NeighborFinder:
 
         if not return_binary_prob: # multinomial
             result = (neighbors_idx[:cut_idx], neighbors_e_idx[:cut_idx], neighbors_ts[:cut_idx], None)
+        else: # binary
+            neighbors_binary_prob = binary_prob_l[start: end]
+            result = (neighbors_idx[:cut_idx], neighbors_e_idx[:cut_idx], neighbors_ts[:cut_idx], neighbors_binary_prob[:cut_idx])
         return result
     
 
@@ -143,8 +148,9 @@ class NeighborFinder:
                                                                              return_binary_prob=(self.sample_method == 'binary'))
             if len(ngh_idx) == 0: 
                 continue
-            self.ngh_lengths.append(len(ngh_ts))  
-            self.ngh_time_lengths.append(ngh_ts[-1]-ngh_ts[0])  
+            if self.collect_stats:
+                self.ngh_lengths.append(len(ngh_ts))  
+                self.ngh_time_lengths.append(ngh_ts[-1]-ngh_ts[0])  
             if ngh_binomial_prob is None: 
                 if math.isclose(self.bias, 0):
                     sampled_idx = np.sort(np.random.randint(0, len(ngh_idx), num_neighbor))
@@ -236,7 +242,7 @@ class NeighborFinder:
         if packed:
             random_walk = [(src_idx, cut_time)]
             for hop in range(len_walk):
-                n_idx_l, e_idx_l, ts_l = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
+                n_idx_l, e_idx_l, ts_l, _ = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
                 cur_len = len(n_idx_l)
                 if cur_len == 0:
                     random_walk += [[0, 0.0]] * (len_walk - hop)
@@ -246,11 +252,11 @@ class NeighborFinder:
                 idx_picked = int(r*cur_len)
                 cur_n_idx, cur_time, cur_e_idx = n_idx_l[idx_picked], ts_l[idx_picked], e_idx_l[idx_picked] 
                 random_walk.append((cur_n_idx, cur_e_idx))
-                return random_walk
+            return random_walk
         else:
             walk_n_idx, walk_e_idx, walk_ts = [cur_n_idx], [e_idx if e_idx is not None else -1], [cur_time]
             for hop in range(len_walk):
-                n_idx_l, e_idx_l, ts_l = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
+                n_idx_l, e_idx_l, ts_l, _ = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
                 cur_len = len(n_idx_l)
                 if cur_len == 0: 
                     walk_n_idx.extend([0] * (len_walk - hop))
@@ -302,11 +308,11 @@ class NeighborFinder:
         else:
             iterable = zip(node_idx_l, node_ts_l, edge_idx_l)
         for n_idx, n_ts, e_idx in iterable:
-            one_hop_n_idx, one_hop_e_idx, one_hop_ts = self.find_before(n_idx, n_ts, e_idx)
+            one_hop_n_idx, one_hop_e_idx, one_hop_ts, _ = self.find_before(n_idx, n_ts, e_idx)
             one_hop_node_l = set([(n, float2str(ts)) for n, ts in zip(one_hop_n_idx, one_hop_ts)])
             two_hop_node_l = []
             for n, ts, e in zip(one_hop_n_idx, one_hop_ts, one_hop_e_idx):
-                two_hop_n_idx, _, two_hop_ts = self.find_before(n, ts, e_idx=e)
+                two_hop_n_idx, _, two_hop_ts, _ = self.find_before(n, ts, e_idx=e)
                 two_hop_node_l.extend([(two_n, float2str(two_ts)) for two_n, two_ts in zip(two_hop_n_idx, two_hop_ts)])
             two_hop_node_l =  set(two_hop_node_l) - one_hop_node_l
             degs.append((len(one_hop_node_l), two_hop_node_l))
