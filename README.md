@@ -84,3 +84,6 @@ python tracerec.py --dataset=video --num_path_u=20 --num_path_i=15 --aggregation
 | ```--project``` | off | Project path node embeddings by their time gaps |
 | ```--online_test``` | off | Keep updating the model during evaluation |
 | ```--seed``` | ```0``` | Random seed |
+
+## License
+This project is released under the MIT License. See [LICENSE](LICENSE) for details.
