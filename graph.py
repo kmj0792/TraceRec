@@ -12,7 +12,8 @@ PADDING_TIMESTAMP = -1
 
 class NeighborFinder:
     def __init__(self, adj_list, walk_type, bias=0, ts_precision=PRECISION, sample_method='multinomial'):
-       
+        if walk_type != 'before':
+            raise NotImplementedError("walk_type '{}' is not implemented; only 'before' is supported".format(walk_type))
         self.bias = bias 
         node_idx_l, node_ts_l, edge_idx_l, binary_prob_l, off_set_l, self.nodeedge2idx = self.init_off_set(adj_list)
         self.node_idx_l = node_idx_l

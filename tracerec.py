@@ -37,7 +37,7 @@ parser.add_argument('--state_change', action='store_true', help='True if trainin
 parser.add_argument('--online_test', action='store_true', help='Enable online test mode')
 
 # temporal walk
-parser.add_argument('--walk_type', type=str, default='before', choices=['before', 'point'], help='two type of temporal random walk type')
+parser.add_argument('--walk_type', type=str, default='before', choices=['before'], help='temporal random walk type (only \'before\' is implemented)')
 parser.add_argument('--num_path_u', type=int, default=16, help='number of paths(i.e., alpha1)')
 parser.add_argument('--num_path_i', type=int, default=16, help='number of paths(i.e., alpha2)')
 parser.add_argument('--len_path', type=int, default=2, help='length of each path(i.e., beta)')
