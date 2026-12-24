@@ -17,17 +17,17 @@ parser = argparse.ArgumentParser('tracerec')
 # select dataset and training mode
 parser.add_argument('--dataset', default='wikipedia', type=str, help='Network name', choices=['wikipedia', 'mooc', 'lastfm', 'douban_movie', 'video', 'yoochoosebuy'],)
 parser.add_argument('--model', default='tracerec',type=str, help="Model name")
-parser.add_argument('--gpu', default=1, type=str, help='ID of the gpu to run on. If set to -1 (default), the GPU with most free memory will be chosen.')
+parser.add_argument('--gpu', default=1, type=str, help='ID of the GPU to run on (exported as CUDA_VISIBLE_DEVICES)')
 parser.add_argument('--embedding_dim', default=128, type=int, help='Number of dimensions {32, 64, ''128'', 256}')
 parser.add_argument('--train_proportion', default=0.8, type=float, help='Proportion of training interactions')
 
 # general training hyper-parameters
 parser.add_argument('--weight_decay', type=float, default=1e-5, help='l2 penalty')  
-parser.add_argument('--learning_rate', type=float, default=1e-3, help='l2 penalty')  
+parser.add_argument('--learning_rate', type=float, default=1e-3, help='learning rate of the Adam optimizer')  
 parser.add_argument('--seed', type=int, default=0, help='random seed for all randomized algorithms')
 parser.add_argument('--epochs', type=int, default=50, help='number of epochs')
 parser.add_argument('--span_num', default=500, type=int, help='time span number')
-parser.add_argument('--early_stop', type=int, default=5, help='link or link_sign or sign')
+parser.add_argument('--early_stop', type=int, default=5, help='number of epochs without validation MRR improvement before early stopping')
 parser.add_argument('--tolerance', type=float, default=1e-3, help='tolerated marginal improvement for early stopper')
 
 # method-related hyper-parameters
