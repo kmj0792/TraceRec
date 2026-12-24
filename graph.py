@@ -11,7 +11,7 @@ PADDING_EDGE_ID = -1
 PADDING_TIMESTAMP = -1
 
 class NeighborFinder:
-    def __init__(self, adj_list, walk_type, bias=0, ts_precision=PRECISION, sample_method='multinomial'):
+    def __init__(self, adj_list, walk_type, bias=0, ts_precision=PRECISION, sample_method='multinomial', collect_stats=False):
         if walk_type != 'before':
             raise NotImplementedError("walk_type '{}' is not implemented; only 'before' is supported".format(walk_type))
         self.bias = bias 
@@ -25,6 +25,7 @@ class NeighborFinder:
 
         self.cache = {}
         self.ts_precision = ts_precision
+        self.collect_stats = collect_stats  # record neighbour statistics for save_ngh_stats()
         self.ngh_lengths = []  # for data analysis
         self.ngh_time_lengths = []  # for data analysis
         self.sample_method = sample_method
@@ -148,8 +149,9 @@ class NeighborFinder:
                                                                              return_binary_prob=(self.sample_method == 'binary'))
             if len(ngh_idx) == 0: 
                 continue
-            self.ngh_lengths.append(len(ngh_ts))  
-            self.ngh_time_lengths.append(ngh_ts[-1]-ngh_ts[0])  
+            if self.collect_stats:
+                self.ngh_lengths.append(len(ngh_ts))  
+                self.ngh_time_lengths.append(ngh_ts[-1]-ngh_ts[0])  
             if ngh_binomial_prob is None: 
                 if math.isclose(self.bias, 0):
                     sampled_idx = np.sort(np.random.randint(0, len(ngh_idx), num_neighbor))
