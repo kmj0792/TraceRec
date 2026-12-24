@@ -68,7 +68,7 @@ class TraceRec(nn.Module):
             hidden_size=self.embedding_dim,
             num_layers=1,
             batch_first=True,
-            dropout=0.1 if 2 > 1 else 0
+            dropout=0  # dropout is only applied between stacked layers; num_layers=1
         )
         self.path_transformer = PathTransformerEncoder(
             d_node=self.embedding_dim,  
