@@ -61,6 +61,13 @@ logger, get_checkpoint_path, best_model_path = set_up_logger(args, sys.argv, now
 if args.train_proportion > 0.8:
     sys.exit('Training sequence proportion cannot be greater than 0.8.')
 
+# forward_msg_time_delta() reads the target, bridge and source nodes of each path, so paths need at least 2 hops.
+# The concat/transformer aggregators are built for exactly 3 nodes (len_path == 2).
+if args.len_path < 2:
+    sys.exit('--len_path must be at least 2.')
+if args.len_path != 2 and args.aggregation_method in ('concat', 'transformer'):
+    sys.exit('--aggregation_method concat/transformer requires --len_path 2.')
+
 # SET GPU
 os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
 os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu)
