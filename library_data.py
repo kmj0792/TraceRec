@@ -177,7 +177,7 @@ def set_up_logger(args, sys_argv, now, log_path, checkpoint_root, best_model_roo
         logger.info('Create directory {}'.format(checkpoint_root))
     if not os.path.exists(best_model_root):
         os.mkdir(best_model_root)
-        logger.info('Create directory'.format(best_model_root))
+        logger.info('Create directory {}'.format(best_model_root))
     os.mkdir(checkpoint_dir)
     os.mkdir(best_model_dir)
     logger.info('Create checkpoint directory {}'.format(checkpoint_dir))
