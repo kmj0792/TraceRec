@@ -3,6 +3,14 @@
 
 This repository provides a reference implementation of TraceRec as described in the following paper "[Retracing and Restoring: Chronological Context Preservation for Effective Dynamic Recommendation](https://doi.org/10.1145/3774904.3792407)", published at ACM Web Conference 2026 (full paper).
 
+## Requirements
+The experiments were run with Python 3.8, PyTorch 2.4.1 and CUDA 12.4. A CUDA-capable GPU is required.
+The full conda environment is provided in ```tracerec.yaml```:
+```
+conda env create -f tracerec.yaml
+conda activate dyrec12.4
+```
+
 ## Inputs
 The structure of the input dataset is the following: ```| user_id | item_id | timestamp | features |```.
 
