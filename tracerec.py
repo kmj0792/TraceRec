@@ -42,7 +42,7 @@ parser.add_argument('--walk_type', type=str, default='before', choices=['before'
 parser.add_argument('--num_path_u', type=int, default=16, help='number of paths(i.e., alpha1)')
 parser.add_argument('--num_path_i', type=int, default=16, help='number of paths(i.e., alpha2)')
 parser.add_argument('--len_path', type=int, default=2, help='length of each path(i.e., beta)')
-parser.add_argument('--aggregation_method', default='lstm',type=str, help="aggregation_method (ex, GRU, lstm, concat)")
+parser.add_argument('--aggregation_method', default='lstm', type=str, choices=['lstm', 'GRU', 'concat', 'transformer'], help="path aggregation method")
 parser.add_argument('--project', action='store_true', help='Enable projection mode (default: false)')
 parser.add_argument('--title', type=str, default='none', help='detail method')
 
