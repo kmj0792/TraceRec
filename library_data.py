@@ -109,13 +109,12 @@ def set_random_seed(seed):
     os.environ['PYTHONHASHSEED'] = str(seed)
 
 def load_feature(args, item_feat_flag, user_feat_flag, item2id, user2id):
-    if (item_feat_flag == True) and (user_feat_flag == True):       
+    user_features = None
+    item_features = None
+    if user_feat_flag:
         user_features = load_user_feat(args.user_feature_path, user2id)
+    if item_feat_flag:
         item_features = load_item_feat(args.item_feature_path, item2id)
-    elif (item_feat_flag == True) and (user_feat_flag == False):
-        user_features = None
-        item_features = load_item_feat(args.item_feature_path, item2id)
-        
     return user_features, item_features
 
 def load_user_feat(user_feature_path, user2id):
