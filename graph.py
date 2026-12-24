@@ -237,7 +237,7 @@ class NeighborFinder:
         if packed:
             random_walk = [(src_idx, cut_time)]
             for hop in range(len_walk):
-                n_idx_l, e_idx_l, ts_l = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
+                n_idx_l, e_idx_l, ts_l, _ = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
                 cur_len = len(n_idx_l)
                 if cur_len == 0:
                     random_walk += [[0, 0.0]] * (len_walk - hop)
@@ -251,7 +251,7 @@ class NeighborFinder:
         else:
             walk_n_idx, walk_e_idx, walk_ts = [cur_n_idx], [e_idx if e_idx is not None else -1], [cur_time]
             for hop in range(len_walk):
-                n_idx_l, e_idx_l, ts_l = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
+                n_idx_l, e_idx_l, ts_l, _ = self.find_before(cur_n_idx, cur_time, e_idx=cur_e_idx)
                 cur_len = len(n_idx_l)
                 if cur_len == 0: 
                     walk_n_idx.extend([0] * (len_walk - hop))
@@ -303,11 +303,11 @@ class NeighborFinder:
         else:
             iterable = zip(node_idx_l, node_ts_l, edge_idx_l)
         for n_idx, n_ts, e_idx in iterable:
-            one_hop_n_idx, one_hop_e_idx, one_hop_ts = self.find_before(n_idx, n_ts, e_idx)
+            one_hop_n_idx, one_hop_e_idx, one_hop_ts, _ = self.find_before(n_idx, n_ts, e_idx)
             one_hop_node_l = set([(n, float2str(ts)) for n, ts in zip(one_hop_n_idx, one_hop_ts)])
             two_hop_node_l = []
             for n, ts, e in zip(one_hop_n_idx, one_hop_ts, one_hop_e_idx):
-                two_hop_n_idx, _, two_hop_ts = self.find_before(n, ts, e_idx=e)
+                two_hop_n_idx, _, two_hop_ts, _ = self.find_before(n, ts, e_idx=e)
                 two_hop_node_l.extend([(two_n, float2str(two_ts)) for two_n, two_ts in zip(two_hop_n_idx, two_hop_ts)])
             two_hop_node_l =  set(two_hop_node_l) - one_hop_node_l
             degs.append((len(one_hop_node_l), two_hop_node_l))
