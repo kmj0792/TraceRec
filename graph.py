@@ -110,7 +110,7 @@ class NeighborFinder:
         edge_idx_l = self.edge_idx_l
 
         off_set_l = self.off_set_l
-        '''binary_prob_l = self.binary_prob_l''' # TODO: make it in preprocessing
+        binary_prob_l = self.binary_prob_l
 
 
         start = off_set_l[src_idx]
@@ -131,6 +131,9 @@ class NeighborFinder:
 
         if not return_binary_prob: # multinomial
             result = (neighbors_idx[:cut_idx], neighbors_e_idx[:cut_idx], neighbors_ts[:cut_idx], None)
+        else: # binary
+            neighbors_binary_prob = binary_prob_l[start: end]
+            result = (neighbors_idx[:cut_idx], neighbors_e_idx[:cut_idx], neighbors_ts[:cut_idx], neighbors_binary_prob[:cut_idx])
         return result
     
 
