@@ -365,14 +365,14 @@ for ep in range(args.epochs):
     logger.info('val REC:\t{:.4f}\t{:.4f}\t{:.4f}\t{:.4f}'.format(val_rec1, val_rec5, val_rec10, val_rec20))
     logger.info('val PRE:\t{:.4f}\t{:.4f}\t{:.4f}\t{:.4f}'.format(val_pre1, val_pre5, val_pre10, val_pre20))
     logger.info('val NDCG:\t{:.4f}\t{:.4f}\t{:.4f}\t{:.4f}'.format(val_ndcg1, val_ndcg5, val_ndcg10, val_ndcg20))
-    logger.info('Trainig time: {} sec'.format(learning_time_per_epoch))
+    logger.info('Training time: {} sec'.format(learning_time_per_epoch))
     logger.info('Inference time: {} sec'.format(inference_time_per_epoch))
     logger.info('Training peak memory: {:.2f} MiB (current: {:.2f} MiB)'.format(train_peak_memory_mb, train_current_memory_mb))  
     logger.info('Inference peak memory: {:.2f} MiB'.format(val_peak_memory_mb))  
 
 
     if early_stopper.early_stop_check(val_mrr):
-        logger.info('No improvment over {} epochs, stop training'.format(early_stopper.max_round))
+        logger.info('No improvement over {} epochs, stop training'.format(early_stopper.max_round))
         logger.info(f'Loading the best model at epoch {early_stopper.best_epoch}')
         best_checkpoint_path = get_checkpoint_path(early_stopper.best_epoch)
 
