@@ -64,3 +64,23 @@ python tracerec.py --dataset=douban_movie --num_path_u=20 --num_path_i=10 --aggr
 ```
 python tracerec.py --dataset=video --num_path_u=20 --num_path_i=15 --aggregation_method=lstm --seed=0 --gpu=1 --project 
 ```
+
+## Main options
+| Option | Default | Description |
+| --- | --- | --- |
+| ```--dataset``` | ```wikipedia``` | One of ```wikipedia```, ```mooc```, ```lastfm```, ```douban_movie```, ```video```, ```yoochoosebuy``` |
+| ```--data_dir``` | ```/home/user/KMJ/DyRec/dataset``` | Root directory of the datasets |
+| ```--gpu``` | ```1``` | GPU id (exported as ```CUDA_VISIBLE_DEVICES```) |
+| ```--embedding_dim``` | ```128``` | Embedding size |
+| ```--epochs``` | ```50``` | Maximum number of training epochs |
+| ```--early_stop``` | ```5``` | Epochs without validation MRR improvement before stopping |
+| ```--learning_rate``` | ```1e-3``` | Learning rate of Adam |
+| ```--weight_decay``` | ```1e-5``` | L2 penalty |
+| ```--span_num``` | ```500``` | Number of time spans used to build t-batches |
+| ```--num_path_u``` | ```16``` | Number of temporal paths sampled per user (alpha1) |
+| ```--num_path_i``` | ```16``` | Number of temporal paths sampled per item (alpha2) |
+| ```--len_path``` | ```2``` | Length of each path (beta) |
+| ```--aggregation_method``` | ```lstm``` | ```lstm```, ```GRU```, ```concat``` or ```transformer``` |
+| ```--project``` | off | Project path node embeddings by their time gaps |
+| ```--online_test``` | off | Keep updating the model during evaluation |
+| ```--seed``` | ```0``` | Random seed |
