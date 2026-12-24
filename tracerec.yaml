@@ -147,4 +147,3 @@ dependencies:
   - zstd=1.5.6=hc292b87_0
   - pip:
       - prefetch-generator==1.0.3
-prefix: /home/user/anaconda3/envs/dyrec12.4

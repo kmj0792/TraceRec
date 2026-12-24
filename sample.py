@@ -1,4 +1,3 @@
-import random
 import numpy as np
 from numba import jit
 import logging
@@ -36,8 +35,6 @@ def seq_binary_sample_one(ngh_binomial_prob):
 def bisect_left_adapt(a, x):
     lo = 0
     hi = len(a)
-    if hi is None:
-        hi = len(a)
     while lo < hi:
         mid = (lo+hi)//2
         if a[mid] < x: lo = mid+1

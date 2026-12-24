@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Training outputs (created by tracerec.py)
+log/
+best_models/
+saved_checkpoints/
+
+# Datasets are not tracked
+dataset/

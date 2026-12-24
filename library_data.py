@@ -25,28 +25,27 @@ def load_network(args, time_scaling=True):
     y_true_labels = []
 
     print("\n\n**** Loading %s network from file: %s ****" % (dataset, datapath))
-    f = open(datapath,"r")
-    if dataset != 'douban_movie':
-        f.readline()
-    for cnt, l in enumerate(f):
-        if dataset == 'douban_movie': # FORMAT: user, item, rating, timestamp
-            ls = l.strip().split("\t")
-            user_sequence.append(ls[0])
-            item_sequence.append(ls[1])
-            if start_timestamp is None:
-                start_timestamp = float(ls[3])
-            timestamp_sequence.append(float(ls[3]) - start_timestamp)
+    with open(datapath, "r") as f:
+        if dataset != 'douban_movie':
+            f.readline()
+        for cnt, l in enumerate(f):
+            if dataset == 'douban_movie': # FORMAT: user, item, rating, timestamp
+                ls = l.strip().split("\t")
+                user_sequence.append(ls[0])
+                item_sequence.append(ls[1])
+                if start_timestamp is None:
+                    start_timestamp = float(ls[3])
+                timestamp_sequence.append(float(ls[3]) - start_timestamp)
 
-        else: # FORMAT: user, item, timestamp, state label, feature list 
-            ls = l.strip().split(",")
-            user_sequence.append(ls[0])
-            item_sequence.append(ls[1])
-            if start_timestamp is None:
-                start_timestamp = float(ls[2])
-            timestamp_sequence.append(float(ls[2]) - start_timestamp) 
-            # y_true_labels.append(int(ls[3])) # label = 1 at state change, 0 otherwise
-            feature_sequence.append(list(map(float,ls[4:])))
-    f.close()
+            else: # FORMAT: user, item, timestamp, state label, feature list 
+                ls = l.strip().split(",")
+                user_sequence.append(ls[0])
+                item_sequence.append(ls[1])
+                if start_timestamp is None:
+                    start_timestamp = float(ls[2])
+                timestamp_sequence.append(float(ls[2]) - start_timestamp) 
+                # y_true_labels.append(int(ls[3])) # label = 1 at state change, 0 otherwise
+                feature_sequence.append(list(map(float,ls[4:])))
 
     user_sequence = np.array(user_sequence) 
     item_sequence = np.array(item_sequence)
@@ -177,7 +176,7 @@ def set_up_logger(args, sys_argv, now, log_path, checkpoint_root, best_model_roo
         logger.info('Create directory {}'.format(checkpoint_root))
     if not os.path.exists(best_model_root):
         os.mkdir(best_model_root)
-        logger.info('Create directory'.format(best_model_root))
+        logger.info('Create directory {}'.format(best_model_root))
     os.mkdir(checkpoint_dir)
     os.mkdir(best_model_dir)
     logger.info('Create checkpoint directory {}'.format(checkpoint_dir))

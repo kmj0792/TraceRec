@@ -17,17 +17,18 @@ parser = argparse.ArgumentParser('tracerec')
 # select dataset and training mode
 parser.add_argument('--dataset', default='wikipedia', type=str, help='Network name', choices=['wikipedia', 'mooc', 'lastfm', 'douban_movie', 'video', 'yoochoosebuy'],)
 parser.add_argument('--model', default='tracerec',type=str, help="Model name")
-parser.add_argument('--gpu', default=1, type=str, help='ID of the gpu to run on. If set to -1 (default), the GPU with most free memory will be chosen.')
+parser.add_argument('--gpu', default=1, type=str, help='ID of the GPU to run on (exported as CUDA_VISIBLE_DEVICES)')
 parser.add_argument('--embedding_dim', default=128, type=int, help='Number of dimensions {32, 64, ''128'', 256}')
 parser.add_argument('--train_proportion', default=0.8, type=float, help='Proportion of training interactions')
+parser.add_argument('--data_dir', default='/home/user/KMJ/DyRec/dataset', type=str, help='Root directory that contains one sub-directory per dataset')
 
 # general training hyper-parameters
 parser.add_argument('--weight_decay', type=float, default=1e-5, help='l2 penalty')  
-parser.add_argument('--learning_rate', type=float, default=1e-3, help='l2 penalty')  
+parser.add_argument('--learning_rate', type=float, default=1e-3, help='learning rate of the Adam optimizer')  
 parser.add_argument('--seed', type=int, default=0, help='random seed for all randomized algorithms')
 parser.add_argument('--epochs', type=int, default=50, help='number of epochs')
 parser.add_argument('--span_num', default=500, type=int, help='time span number')
-parser.add_argument('--early_stop', type=int, default=5, help='link or link_sign or sign')
+parser.add_argument('--early_stop', type=int, default=5, help='number of epochs without validation MRR improvement before early stopping')
 parser.add_argument('--tolerance', type=float, default=1e-3, help='tolerated marginal improvement for early stopper')
 
 # method-related hyper-parameters
@@ -41,7 +42,7 @@ parser.add_argument('--walk_type', type=str, default='before', choices=['before'
 parser.add_argument('--num_path_u', type=int, default=16, help='number of paths(i.e., alpha1)')
 parser.add_argument('--num_path_i', type=int, default=16, help='number of paths(i.e., alpha2)')
 parser.add_argument('--len_path', type=int, default=2, help='length of each path(i.e., beta)')
-parser.add_argument('--aggregation_method', default='lstm',type=str, help="aggregation_method (ex, GRU, lstm, concat)")
+parser.add_argument('--aggregation_method', default='lstm', type=str, choices=['lstm', 'GRU', 'concat', 'transformer'], help="path aggregation method")
 parser.add_argument('--project', action='store_true', help='Enable projection mode (default: false)')
 parser.add_argument('--title', type=str, default='none', help='detail method')
 
@@ -49,9 +50,9 @@ args = parser.parse_args()
 
 set_random_seed(args.seed)
 
-args.datapath = "/home/user/KMJ/DyRec/dataset/%s/%s.csv" % (args.dataset, args.dataset)
-args.user_feature_path = "/home/user/KMJ/DyRec/dataset/%s/user_feat.csv" % (args.dataset)
-args.item_feature_path = "/home/user/KMJ/DyRec/dataset/%s/item_feat.csv" % (args.dataset)
+args.datapath = os.path.join(args.data_dir, args.dataset, "%s.csv" % args.dataset)
+args.user_feature_path = os.path.join(args.data_dir, args.dataset, "user_feat.csv")
+args.item_feature_path = os.path.join(args.data_dir, args.dataset, "item_feat.csv")
 log_path = './log/'
 best_model_root = './best_models/'
 checkpoint_root = './saved_checkpoints/'
