@@ -44,8 +44,6 @@ class TraceRec(nn.Module):
         self.initial_user_embedding = nn.Parameter(torch.Tensor(args.embedding_dim))
         self.initial_item_embedding = nn.Parameter(torch.Tensor(args.embedding_dim))
 
-        rnn_input_size_items = rnn_input_size_users = self.embedding_dim + 1 + num_features
-
         print("Initializing user and item RNNs")
         self.item_rnn = nn.RNNCell(self.embedding_dim, self.embedding_dim)
         self.user_rnn = nn.RNNCell(self.embedding_dim, self.embedding_dim)
@@ -285,7 +283,6 @@ class TraceRec(nn.Module):
     
     def _aggregate_lstm_include_padding(self, path_embeddings, valid_mask, weights=None):
         batch_size, n_walk, len_walk, embed_dim = path_embeddings.shape
-        device = path_embeddings.device
         
         reversed_embeddings = torch.flip(path_embeddings, dims=[2])
         
@@ -293,7 +290,6 @@ class TraceRec(nn.Module):
         
         lstm_out, (hidden, _) = self.lstm_encoder(reversed_embeddings_flat)
         
-        embed_dim_half = int(embed_dim/2)
         final_embeddings = hidden[-1].view(batch_size, n_walk, embed_dim)
 
         final_embeddings = final_embeddings.mean(dim=1)
@@ -309,7 +305,6 @@ class TraceRec(nn.Module):
     
     def _aggregate_GRU_include_padding(self, path_embeddings, valid_mask):
         batch_size, n_walk, len_walk, embed_dim = path_embeddings.shape
-        device = path_embeddings.device
         
         reversed_embeddings = torch.flip(path_embeddings, dims=[2])
 
