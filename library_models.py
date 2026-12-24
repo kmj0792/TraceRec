@@ -9,10 +9,6 @@ import math, random
 import sys
 from collections import defaultdict
 import os
-from itertools import chain
-from tqdm.std import tqdm, trange 
-import csv
-import json
 
 PATH = "./"
 
