@@ -1,12 +1,12 @@
 # Retracing and Restoring: Chronological Context Preservation for Effective Dynamic Recommendation
 <img width="1764" height="518" alt="image" src="https://github.com/user-attachments/assets/fe751539-f95b-4a53-b453-a082e5cfe3e9" />
 
-This repository provides a reference implementation of TraceRrec as described in the following paper "[Retracing and Restoring: Chronological Context Preservation for Effective Dynamic Recommendation](https://doi.org/10.1145/3774904.3792407)", published at ACM Web Conference 2026 (full paper).
+This repository provides a reference implementation of TraceRec as described in the following paper "[Retracing and Restoring: Chronological Context Preservation for Effective Dynamic Recommendation](https://doi.org/10.1145/3774904.3792407)", published at ACM Web Conference 2026 (full paper).
 
 ## Inputs
 The structure of the input dataset is the following: ```| user_id | item_id | timestamp | features |```.
 
-The dataset is preprocessed through ```libaray_data.py```.
+The dataset is preprocessed through ```library_data.py```.
 
 ## Outputs
 The best model is saved in the ```best_models``` folder, and its accuracy is recorded in the ```log``` folder.
