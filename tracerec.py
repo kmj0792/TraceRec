@@ -20,6 +20,7 @@ parser.add_argument('--model', default='tracerec',type=str, help="Model name")
 parser.add_argument('--gpu', default=1, type=str, help='ID of the GPU to run on (exported as CUDA_VISIBLE_DEVICES)')
 parser.add_argument('--embedding_dim', default=128, type=int, help='Number of dimensions {32, 64, ''128'', 256}')
 parser.add_argument('--train_proportion', default=0.8, type=float, help='Proportion of training interactions')
+parser.add_argument('--data_dir', default='/home/user/KMJ/DyRec/dataset', type=str, help='Root directory that contains one sub-directory per dataset')
 
 # general training hyper-parameters
 parser.add_argument('--weight_decay', type=float, default=1e-5, help='l2 penalty')  
@@ -49,9 +50,9 @@ args = parser.parse_args()
 
 set_random_seed(args.seed)
 
-args.datapath = "/home/user/KMJ/DyRec/dataset/%s/%s.csv" % (args.dataset, args.dataset)
-args.user_feature_path = "/home/user/KMJ/DyRec/dataset/%s/user_feat.csv" % (args.dataset)
-args.item_feature_path = "/home/user/KMJ/DyRec/dataset/%s/item_feat.csv" % (args.dataset)
+args.datapath = os.path.join(args.data_dir, args.dataset, "%s.csv" % args.dataset)
+args.user_feature_path = os.path.join(args.data_dir, args.dataset, "user_feat.csv")
+args.item_feature_path = os.path.join(args.data_dir, args.dataset, "item_feat.csv")
 log_path = './log/'
 best_model_root = './best_models/'
 checkpoint_root = './saved_checkpoints/'
