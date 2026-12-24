@@ -47,10 +47,6 @@ def bisect_left_adapt(a, x):
 def get_cut_idx_point(a, x):
     lo = 0
     hi = len(a)
-    if hi is None:
-        hi = len(a)
-    while a[lo] < x:
+    while lo < hi and a[lo] < x:
         lo += 1
-        if lo == hi:
-            break
     return lo
