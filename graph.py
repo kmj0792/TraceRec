@@ -1,6 +1,5 @@
 import numpy as np
 import random
-import torch
 import math
 import matplotlib.pyplot as plt
 from sample import *
